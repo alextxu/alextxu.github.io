@@ -1,4 +1,4 @@
-# Optional captions for the photography gallery.
+# Captions for the photography gallery.
 # Key each entry by the image's filename WITHOUT extension (its "basename").
 # Both fields are optional — omit a photo entirely to show it with no caption.
 # Captions appear in the photo viewer (title in white, location below).
@@ -8,36 +8,87 @@
 #     title: City of Lights
 #     location: Toronto, Canada
 
-# ── Toronto ──
+# ── Toronto, December 2023 ──
 toronto-1:
-  title: Streetcar Weather
+  title: Rain Makes Its Own Light
   location: Downtown Toronto
 toronto-2:
-  title: The Flatiron Mural
+  title: The Building Undresses
   location: Old Town, Toronto
 toronto-3:
-  title: Guinness Time
+  title: The Hour, Painted On
   location: Colborne Street, Toronto
 toronto-4:
-  title: After Dark
+  title: The Canyon at Night
   location: Financial District, Toronto
 
-# ── New York ──
+# ── New York, April 2024 ──
 nyc-1:
-  title: Times Square in the Rain
+  title: Neon Runs in the Rain
   location: Times Square, New York
 nyc-2:
-  title: Spring Blossoms
+  title: Spring Arrives Anyway
   location: Manhattan, New York
 nyc-3:
-  title: Dusk Over the Hudson
+  title: The Last of the Light
   location: Lower Manhattan, New York
 nyc-4:
-  title: The East River Bridges
+  title: Two Bridges, Wide Awake
   location: Lower Manhattan, New York
 nyc-5:
-  title: Inside the Oculus
+  title: Ribs of Light
   location: World Trade Center, New York
 nyc-6:
-  title: Stairs of Light
+  title: A Staircase Made of Light
   location: Lower Manhattan, New York
+
+# ── New York, July 2026 ──
+nyc-07:
+  title: SoHo Keeps the Lights On
+  location: SoHo, New York
+nyc-08:
+  title: Columns Holding the Night
+  location: DUMBO, Brooklyn
+nyc-09:
+  title: The Sky Between Buildings
+  location: Brooklyn, New York
+nyc-10:
+  title: The City Across the Water
+  location: DUMBO, Brooklyn
+nyc-11:
+  title: Long Exposure, Longer Night
+  location: East River, New York
+
+# ── San Francisco, July 2026 ──
+sf-1:
+  title: All in This Together
+  location: Clarion Alley, San Francisco
+sf-2:
+  title: Poppies for the Press
+  location: Clarion Alley, San Francisco
+sf-3:
+  title: Clarion, Mid-Morning
+  location: Mission District, San Francisco
+sf-4:
+  title: The First One Goes Up
+  location: San Francisco, California
+sf-5:
+  title: Red Opens Overhead
+  location: San Francisco, California
+sf-6:
+  title: And Then the Whole Sky
+  location: San Francisco, California
+
+# ── Sonoma, April 2026 ──
+sonoma-1:
+  title: Blue Against the Hills
+  location: Sonoma Raceway, California
+sonoma-2:
+  title: Sideways, and Committed
+  location: Sonoma Raceway, California
+sonoma-3:
+  title: The Long Way Around
+  location: Sonoma Raceway, California
+sonoma-4:
+  title: Before the Session
+  location: Sonoma Raceway, California

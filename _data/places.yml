@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────
+#  PLACES
+#
+#  Place-level info for the "By place" view, where every shoot in
+#  the same place is merged into one entry. Keys here must match
+#  the `place:` values used in _data/albums.yml.
+#
+#  description  one line shown under the place name
+#  coords       GPS string shown by the crosshair mark
+#  lat / lon    decimal degrees, used to pin the place on the globe
+#               (south and west are negative)
+# ─────────────────────────────────────────────────────────────
+
+Toronto:
+  description: The city by the lake, after dark.
+  coords: 43.6532° N, 79.3832° W
+  lat: 43.6532
+  lon: -79.3832
+
+New York:
+  description: Steam, steel, and restless streets.
+  coords: 40.7128° N, 74.0060° W
+  lat: 40.7128
+  lon: -74.0060
+
+San Francisco:
+  description: Murals by day, fireworks by night.
+  coords: 37.7749° N, 122.4194° W
+  lat: 37.7749
+  lon: -122.4194
+
+Sonoma:
+  description: Engines in the hills, north of the bridge.
+  coords: 38.1611° N, 122.4547° W
+  lat: 38.1611
+  lon: -122.4547

@@ -79,8 +79,134 @@
         margin-top: 1.3rem;
       }
 
+      /* ───────── View toggle ───────── */
+      /* sits in the top-right corner, tucked under the motto */
+      .view-toggle {
+        position: fixed;
+        top: 3.15rem;
+        right: clamp(1.2rem, 5vw, 3rem);
+        z-index: 51;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .vswitch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.6rem 1.25rem 0.6rem 0.95rem;
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 0.7rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+      }
+      .vswitch:hover {
+        color: var(--fg);
+        border-color: rgba(255,255,255,0.28);
+        background: rgba(255,255,255,0.035);
+      }
+      .vs-icon { display: inline-flex; }
+      .vswitch svg { width: 17px; height: 17px; display: none; }
+      .vswitch.to-date .ic-clock { display: block; }
+      .vswitch.to-place .ic-globe { display: block; }
+      .vswitch:hover svg { transform: rotate(8deg); }
+      .vswitch svg { transition: transform 0.5s cubic-bezier(0.16,1,0.3,1); }
+
       /* ───────── City list ───────── */
       .album-list { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem); }
+      .view-pane[hidden] { display: none; }
+
+      /* ───────── Timeline (by-date view) ───────── */
+      .has-timeline {
+        --tl-pad: clamp(2.6rem, 6vw, 5rem);
+        --tl-x: clamp(1rem, 2.6vw, 2.2rem);
+        position: relative;
+        padding-left: var(--tl-pad);
+      }
+      .tl-spine {
+        position: absolute;
+        left: var(--tl-x);
+        top: 0; bottom: 0;
+        width: 1px;
+        background: linear-gradient(to bottom,
+          transparent, var(--line) 4%, var(--line) 96%, transparent);
+      }
+      .tl-year { position: relative; height: 3.2rem; }
+      .tl-year span {
+        position: absolute;
+        left: calc(var(--tl-x) - var(--tl-pad));
+        top: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--bg);
+        padding: 0.5rem 0;
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(1.25rem, 2vw, 1.6rem);
+        letter-spacing: 0.04em;
+        color: var(--fg);
+      }
+      /* node on the spine for each shoot */
+      .has-timeline .album-row::before {
+        content: "";
+        position: absolute;
+        left: calc(var(--tl-x) - var(--tl-pad));
+        top: 50%;
+        width: 9px; height: 9px;
+        margin: -4.5px 0 0 -4.5px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 1px solid var(--muted);
+        transition: background 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+      }
+      .has-timeline .album-row:hover::before {
+        background: var(--fg);
+        border-color: var(--fg);
+        transform: scale(1.35);
+      }
+
+      /* ───────── Globe (by-place view) ───────── */
+      .globe-wrap, .place-strip { display: none; }        /* no-JS: fall back to rows */
+      .js-globe .globe-wrap { display: flex; flex-direction: column; align-items: center; padding: 0.5rem 1rem 0; }
+      .js-globe .place-strip { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(1.2rem, 4vw, 2.6rem); padding: 1.6rem 1rem 4rem; }
+      .js-globe .place-rows { display: none; }
+
+      #globe {
+        display: block;
+        width: min(560px, 78vw);
+        height: min(560px, 78vw);
+        cursor: grab;
+        touch-action: none;
+      }
+      #globe.dragging { cursor: grabbing; }
+      .globe-hint {
+        color: var(--muted);
+        font-size: 0.64rem;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        padding-top: 1rem;
+        transition: opacity 0.5s ease;
+      }
+      .ps-item {
+        background: none; border: none; padding: 0.4rem 0;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 0.72rem;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        position: relative;
+        transition: color 0.3s ease;
+      }
+      .ps-item::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+        height: 1px; background: currentColor;
+        transform: scaleX(0);
+        transition: transform 0.35s cubic-bezier(0.16,1,0.3,1);
+      }
+      .ps-item:hover, .ps-item.is-hot { color: var(--fg); }
+      .ps-item:hover::after, .ps-item.is-hot::after { transform: scaleX(1); }
 
       .album-row {
         position: relative;
@@ -140,7 +266,7 @@
       .fan-photo {
         position: absolute;
         top: 50%; left: 0; right: auto;
-        height: clamp(230px, 29vw, 360px);
+        height: clamp(215px, 26vw, 325px);
         aspect-ratio: 3 / 4;
         overflow: hidden;
         padding: clamp(5px, 0.55vw, 9px);          /* matte frame */
@@ -273,6 +399,9 @@
 
       @media (max-width: 560px) {
         .topbar span { display: none; }   /* motto would collide with the name */
+        .view-toggle { top: 2.7rem; }
+        .vswitch { padding: 0.5rem 1rem 0.5rem 0.8rem; font-size: 0.62rem; letter-spacing: 0.18em; }
+        .vswitch svg { width: 15px; height: 15px; }
       }
 
       .empty-note {
@@ -395,40 +524,90 @@
       {% if page.subtitle %}<div class="tagline">{{ page.subtitle }}</div>{% endif %}
     </header>
 
-    {% comment %} ── Group photos by their folder under images/photos/ ── {% endcomment %}
     {% assign all_photos = site.static_files | where_exp: "f", "f.path contains '/images/photos/'" %}
-    {% assign folder_groups = all_photos | group_by_exp: "f", "f.path | split: '/images/photos/' | last | split: '/' | first" %}
-    {% capture declared_csv %}{% for a in site.data.albums %},{{ a.slug }},{% endfor %}{% endcapture %}
-    {% assign album_no = 0 %}
+    {% assign shoots = site.data.albums | sort: "date" | reverse %}
 
-    {% if all_photos.size == 0 %}
+    {% if all_photos.size == 0 or shoots.size == 0 %}
       <div class="empty-note">
-        No cities yet.<br><br>
-        Create a folder like <code>images/photos/toronto/</code>, drop your images in,
+        No shoots yet.<br><br>
+        Create a folder like <code>images/photos/2026-07-04-sf/</code>, drop your images in,
         and add a matching entry to <code>_data/albums.yml</code>.
       </div>
     {% else %}
-    <main class="album-list">
-      {% comment %} Pass 1: declared albums, in order {% endcomment %}
-      {% for a in site.data.albums %}
-        {% assign grp = folder_groups | where: "name", a.slug | first %}
-        {% if grp and grp.items.size > 0 %}
-          {% assign album_no = album_no | plus: 1 %}
-          {% assign photos = grp.items | sort: "path" %}
-          {% include_relative _includes/album.html album=a photos=photos album_no=album_no %}
+
+    <div class="view-toggle">
+      <button class="vswitch to-date" id="viewSwitch" type="button" aria-label="Switch to the timeline view">
+        <span class="vs-icon" aria-hidden="true">
+          <svg class="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 6.6v5.6l3.6 2.1"/>
+          </svg>
+          <svg class="ic-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.7 2.9 2.7 15.1 0 18-2.7-2.9-2.7-15.1 0-18z"/>
+          </svg>
+        </span>
+        <span class="vs-label" id="viewSwitchLabel">By date</span>
+      </button>
+    </div>
+
+    {% comment %} ─── View 1: chronological, newest shoot first, on a timeline ─── {% endcomment %}
+    <main class="album-list view-pane has-timeline" id="pane-date" hidden>
+      <div class="tl-spine" aria-hidden="true"></div>
+      {% assign lastyear = "" %}
+      {% for s in shoots %}
+        {% capture needle %}/images/photos/{{ s.slug }}/{% endcapture %}
+        {% assign photos = all_photos | where_exp: "f", "f.path contains needle" | sort: "path" %}
+        {% if photos.size > 0 %}
+          {% assign y = s.date | date: "%Y" %}
+          {% if y != lastyear %}
+            <div class="tl-year"><span>{{ y }}</span></div>
+            {% assign lastyear = y %}
+          {% endif %}
+          {% capture label %}{{ s.date | date: "%-d %b" }} &nbsp;·&nbsp; {{ photos.size }} {% if photos.size == 1 %}photo{% else %}photos{% endif %}{% endcapture %}
+          {% capture meta %}{{ s.date | date: "%b %Y" }} &middot; {{ photos.size }} {% if photos.size == 1 %}frame{% else %}frames{% endif %}{% endcapture %}
+          {% include_relative _includes/album.html photos=photos title=s.place label=label description=s.description coords=s.coords meta=meta %}
         {% endif %}
       {% endfor %}
-      {% comment %} Pass 2: undeclared folders, appended {% endcomment %}
-      {% for grp in folder_groups %}
-        {% assign needle = grp.name | prepend: ',' | append: ',' %}
-        {% unless declared_csv contains needle %}
-          {% if grp.name contains '.' %}{% continue %}{% endif %}
-          {% assign album_no = album_no | plus: 1 %}
-          {% assign photos = grp.items | sort: "path" %}
-          {% capture autotitle %}{{ grp.name | replace: '-', ' ' | replace: '_', ' ' | capitalize }}{% endcapture %}
-          {% include_relative _includes/album.html photos=photos album_no=album_no auto_title=autotitle %}
-        {% endunless %}
-      {% endfor %}
+    </main>
+
+    {% comment %} ─── View 2: globe; rows below stay as data + no-JS fallback ─── {% endcomment %}
+    {% assign place_groups = shoots | group_by: "place" %}
+    <main class="view-pane" id="pane-place">
+      <div class="globe-wrap">
+        <canvas id="globe" width="560" height="560" role="img"
+                aria-label="Interactive globe. Use the list below to open a place."></canvas>
+        <div class="globe-hint" id="globeHint">Drag to spin &nbsp;·&nbsp; tap a marker to open</div>
+      </div>
+
+      <div class="place-strip">
+        {% for g in place_groups %}
+          {% assign pinfo = site.data.places[g.name] %}
+          {% if pinfo.lat %}<button class="ps-item" type="button" data-place="{{ g.name | escape }}">{{ g.name }}</button>{% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="album-list place-rows" id="placeRows">
+        {% assign pno = 0 %}
+        {% for g in place_groups %}
+          {% assign pphotos = "" | split: "" %}
+          {% for s in g.items %}
+            {% capture needle %}/images/photos/{{ s.slug }}/{% endcapture %}
+            {% assign sp = all_photos | where_exp: "f", "f.path contains needle" | sort: "path" %}
+            {% assign pphotos = pphotos | concat: sp %}
+          {% endfor %}
+          {% if pphotos.size > 0 %}
+            {% assign pno = pno | plus: 1 %}
+            {% assign pinfo = site.data.places[g.name] %}
+            {% capture label %}{% if pno < 10 %}0{% endif %}{{ pno }} &nbsp;·&nbsp; {{ pphotos.size }} {% if pphotos.size == 1 %}photo{% else %}photos{% endif %}{% endcapture %}
+            {% capture meta %}{{ g.items.size }} {% if g.items.size == 1 %}visit{% else %}visits{% endif %} &middot; {{ pphotos.size }} {% if pphotos.size == 1 %}frame{% else %}frames{% endif %}{% endcapture %}
+            {% include_relative _includes/album.html photos=pphotos title=g.name label=label description=pinfo.description coords=pinfo.coords meta=meta %}
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <script id="placeData" type="application/json">[
+        {% assign first = true %}
+        {% for g in place_groups %}{% assign pinfo = site.data.places[g.name] %}{% if pinfo.lat %}{% unless first %},{% endunless %}{"name":{{ g.name | jsonify }},"lat":{{ pinfo.lat }},"lon":{{ pinfo.lon }}}{% assign first = false %}{% endif %}{% endfor %}
+      ]</script>
     </main>
     {% endif %}
 
@@ -463,6 +642,40 @@
           }, { rootMargin: '0px 0px -10% 0px' });
           rows.forEach(function (r) { io.observe(r); });
         } else { rows.forEach(function (r) { r.classList.add('in'); }); }
+
+        /* view toggle: one button, swaps between the globe and the timeline */
+        var vSwitch = document.getElementById('viewSwitch');
+        var vLabel = document.getElementById('viewSwitchLabel');
+        var panes = { date: document.getElementById('pane-date'), place: document.getElementById('pane-place') };
+        function setView(name) {
+          if (!panes[name]) return;
+          Object.keys(panes).forEach(function (k) {
+            var on = k === name;
+            panes[k].hidden = !on;
+            if (on) {
+              // rows in a hidden pane never intersected, so reveal them now
+              Array.prototype.forEach.call(panes[k].querySelectorAll('.album-row'), function (r) { r.classList.add('in'); });
+            }
+          });
+          var toDate = name === 'place';          // on the globe -> button offers the timeline
+          if (vSwitch) {
+            vSwitch.classList.toggle('to-date', toDate);
+            vSwitch.classList.toggle('to-place', !toDate);
+            vSwitch.setAttribute('aria-label', toDate ? 'Switch to the timeline view' : 'Switch to the globe view');
+          }
+          if (vLabel) vLabel.textContent = toDate ? 'By date' : 'By place';
+          // the globe needs a real width once its pane is on screen
+          window.dispatchEvent(new Event('resize'));
+          try { localStorage.setItem('galleryView', name); } catch (e) {}
+        }
+        if (vSwitch) {
+          vSwitch.addEventListener('click', function () {
+            setView(panes.place.hidden ? 'place' : 'date');
+          });
+        }
+        var startView = 'place';
+        try { if (localStorage.getItem('galleryView') === 'date') startView = 'date'; } catch (e) {}
+        setView(startView);
 
         /* window viewer */
         var vw = document.getElementById('viewer');
@@ -508,7 +721,11 @@
           vw.classList.add('open'); vw.setAttribute('aria-hidden', 'false');
           document.body.style.overflow = 'hidden';
         }
-        function close() { vw.classList.remove('open'); vw.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+        var globeReset = null;
+        function close() {
+          vw.classList.remove('open'); vw.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+          if (globeReset) globeReset();
+        }
 
         rows.forEach(function (row) { row.addEventListener('click', function () { openViewer(row); }); });
         document.getElementById('vwClose').addEventListener('click', close);
@@ -521,6 +738,235 @@
           else if (e.key === 'ArrowRight') show(current + 1);
           else if (e.key === 'ArrowLeft') show(current - 1);
         });
+
+        /* ───── globe index for the by-place view ───── */
+        (function initGlobe() {
+          var pane = document.getElementById('pane-place');
+          var cv = document.getElementById('globe');
+          var dataEl = document.getElementById('placeData');
+          if (!pane || !cv || !dataEl || !cv.getContext) return;
+          var places;
+          try { places = JSON.parse(dataEl.textContent); } catch (e) { return; }
+          if (!places.length) return;
+
+          // pair each place with the hidden row that holds its photos
+          var rowFor = {};
+          Array.prototype.forEach.call(pane.querySelectorAll('.album-row'), function (r) {
+            rowFor[r.getAttribute('data-title')] = r;
+          });
+          places = places.filter(function (p) { return rowFor[p.name]; });
+          if (!places.length) return;
+
+          pane.classList.add('js-globe');
+
+          var ctx = cv.getContext('2d');
+          var DEG = Math.PI / 180;
+          var land = null;
+          var rotLon = 100, rotLat = 20;      // opens on North America
+          var zoom = 1, fade = 1;
+          var drag = false, moved = 0, lx = 0, ly = 0;
+          var hot = -1, pts = [], anim = null, W = 560, H = 560;
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          fetch('{{ "/assets/data/land.json" | relative_url }}')
+            .then(function (r) { return r.json(); })
+            .then(function (d) { land = d; })
+            .catch(function () { /* graticule-only globe still works */ });
+
+          function fit() {
+            var dpr = window.devicePixelRatio || 1;
+            W = cv.clientWidth || 560; H = cv.clientHeight || 560;
+            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+
+          function project(lon, lat, R, cx, cy) {
+            var l = (lon + rotLon) * DEG, p = lat * DEG, p0 = rotLat * DEG;
+            var cosc = Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l);
+            if (cosc < 0) return null;
+            return [cx + R * Math.cos(p) * Math.sin(l),
+                    cy - R * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l))];
+          }
+
+          function strokeRing(ring, R, cx, cy) {
+            var started = false;
+            ctx.beginPath();
+            for (var i = 0; i < ring.length; i++) {
+              var q = project(ring[i][0], ring[i][1], R, cx, cy);
+              if (!q) { started = false; continue; }
+              if (!started) { ctx.moveTo(q[0], q[1]); started = true; }
+              else ctx.lineTo(q[0], q[1]);
+            }
+            ctx.stroke();
+          }
+
+          function draw() {
+            var cx = W / 2, cy = H / 2;
+            var R = Math.min(W, H) / 2 * 0.86 * zoom;
+            ctx.clearRect(0, 0, W, H);
+            ctx.globalAlpha = fade;
+
+            // disc
+            var g = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+            g.addColorStop(0, 'rgba(255,255,255,0.055)');
+            g.addColorStop(1, 'rgba(255,255,255,0.012)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+            // graticule
+            ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+            var a, b;
+            for (a = -180; a < 180; a += 30) {
+              var mer = [];
+              for (b = -90; b <= 90; b += 3) mer.push([a, b]);
+              strokeRing(mer, R, cx, cy);
+            }
+            for (b = -60; b <= 60; b += 30) {
+              var par = [];
+              for (a = -180; a <= 180; a += 3) par.push([a, b]);
+              strokeRing(par, R, cx, cy);
+            }
+
+            // coastlines
+            if (land) {
+              ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1;
+              ctx.lineJoin = 'round';
+              for (var i = 0; i < land.length; i++) strokeRing(land[i], R, cx, cy);
+            }
+
+            // markers: project first, then nudge apart any that would collide
+            pts = [];
+            for (var k = 0; k < places.length; k++) pts.push(project(places[k].lon, places[k].lat, R, cx, cy));
+            var MIN = 22;
+            for (var pass = 0; pass < 6; pass++) {
+              for (var a = 0; a < pts.length; a++) {
+                for (var b = a + 1; b < pts.length; b++) {
+                  if (!pts[a] || !pts[b]) continue;
+                  var ddx = pts[b][0] - pts[a][0], ddy = pts[b][1] - pts[a][1];
+                  var dd = Math.sqrt(ddx * ddx + ddy * ddy);
+                  if (dd >= MIN) continue;
+                  if (dd < 0.01) { ddx = 1; ddy = 0; dd = 1; }
+                  var push = (MIN - dd) / 2, ux = ddx / dd, uy = ddy / dd;
+                  pts[a][0] -= ux * push; pts[a][1] -= uy * push;
+                  pts[b][0] += ux * push; pts[b][1] += uy * push;
+                }
+              }
+            }
+            for (var k = 0; k < places.length; k++) {
+              var q = pts[k];
+              if (!q) continue;
+              var on = k === hot;
+              ctx.beginPath(); ctx.arc(q[0], q[1], on ? 5.5 : 4, 0, Math.PI * 2);
+              ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,0.85)'; ctx.fill();
+              ctx.beginPath(); ctx.arc(q[0], q[1], on ? 13 : 9, 0, Math.PI * 2);
+              ctx.strokeStyle = on ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.35)';
+              ctx.lineWidth = 1; ctx.stroke();
+              if (on) {
+                ctx.font = '500 12px Inter, sans-serif';
+                ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+                ctx.fillText(places[k].name.toUpperCase(), q[0], q[1] - 20);
+              }
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          function tick() {
+            if (anim) {
+              var t = Math.min(1, (Date.now() - anim.t0) / anim.dur);
+              var e = 1 - Math.pow(1 - t, 3);
+              rotLon = anim.l0 + anim.dl * e;
+              rotLat = anim.p0 + anim.dp * e;
+              zoom = anim.z0 + anim.dz * e;
+              fade = anim.f0 + anim.df * e;
+              if (t >= 1) { var done = anim.done; anim = null; if (done) done(); }
+            } else if (!drag && hot < 0 && !reduce) {
+              rotLon -= 0.045;
+            }
+            draw();
+            requestAnimationFrame(tick);
+          }
+
+          function flyTo(i, then) {
+            var p = places[i];
+            var target = -p.lon;
+            var dl = ((target - rotLon + 540) % 360) - 180;   // shortest way round
+            anim = { t0: Date.now(), dur: 900,
+                     l0: rotLon, dl: dl,
+                     p0: rotLat, dp: p.lat - rotLat,
+                     z0: zoom, dz: 2.4 - zoom,
+                     f0: fade, df: -fade,
+                     done: then };
+          }
+
+          globeReset = function () {
+            anim = { t0: Date.now(), dur: 700, l0: rotLon, dl: 0, p0: rotLat, dp: 0,
+                     z0: zoom, dz: 1 - zoom, f0: fade, df: 1 - fade, done: null };
+          };
+
+          function open(i) {
+            if (anim) return;
+            flyTo(i, function () { openViewer(rowFor[places[i].name]); });
+          }
+
+          function hit(ev) {
+            var r = cv.getBoundingClientRect();
+            var mx = ev.clientX - r.left, my = ev.clientY - r.top;
+            for (var i = 0; i < pts.length; i++) {
+              if (!pts[i]) continue;
+              var dx = pts[i][0] - mx, dy = pts[i][1] - my;
+              if (dx * dx + dy * dy < 320) return i;
+            }
+            return -1;
+          }
+
+          cv.addEventListener('pointerdown', function (e) {
+            drag = true; moved = 0; lx = e.clientX; ly = e.clientY;
+            cv.classList.add('dragging'); cv.setPointerCapture(e.pointerId);
+          });
+          cv.addEventListener('pointermove', function (e) {
+            if (drag) {
+              var dx = e.clientX - lx, dy = e.clientY - ly;
+              moved += Math.abs(dx) + Math.abs(dy);
+              rotLon += dx * 0.35;
+              rotLat = Math.max(-85, Math.min(85, rotLat + dy * 0.35));
+              lx = e.clientX; ly = e.clientY;
+            } else {
+              var h = hit(e);
+              if (h !== hot) { hot = h; syncStrip(); }
+              cv.style.cursor = h >= 0 ? 'pointer' : 'grab';
+            }
+          });
+          function endDrag(e) {
+            if (!drag) return;
+            drag = false; cv.classList.remove('dragging');
+            if (moved < 6) { var i = hit(e); if (i >= 0) open(i); }
+          }
+          cv.addEventListener('pointerup', endDrag);
+          cv.addEventListener('pointercancel', function () { drag = false; cv.classList.remove('dragging'); });
+          cv.addEventListener('pointerleave', function () { if (hot !== -1) { hot = -1; syncStrip(); } });
+
+          // text list mirrors the globe
+          var items = Array.prototype.slice.call(pane.querySelectorAll('.ps-item'));
+          function syncStrip() {
+            items.forEach(function (el) {
+              el.classList.toggle('is-hot', hot >= 0 && el.getAttribute('data-place') === places[hot].name);
+            });
+          }
+          items.forEach(function (el) {
+            var name = el.getAttribute('data-place');
+            var idx = places.map(function (p) { return p.name; }).indexOf(name);
+            if (idx < 0) return;
+            el.addEventListener('mouseenter', function () { hot = idx; syncStrip(); });
+            el.addEventListener('mouseleave', function () { hot = -1; syncStrip(); });
+            el.addEventListener('click', function () { open(idx); });
+          });
+
+          window.addEventListener('resize', fit);
+          fit();
+          requestAnimationFrame(tick);
+        })();
 
         /* swipe left / right to page through photos on touch */
         var stage = document.querySelector('.vw-stage');

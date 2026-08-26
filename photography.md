@@ -1,7 +1,7 @@
 ---
 layout: gallery
 title: Photography
-subtitle: By city
+subtitle: Selected work
 corner: Fleeting, and worth keeping
 permalink: /photography/
 ---

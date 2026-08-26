@@ -8,3 +8,6 @@ Gemfile.lock
 vendor
 .bundle
 git-update.sh
+
+# photos staged but not published yet
+images/_pending/

@@ -1,31 +1,49 @@
 # ─────────────────────────────────────────────────────────────
-#  PHOTOGRAPHY ALBUMS  (one per city)
+#  SHOOTS
 #
-#  Each album is a folder of images inside  images/photos/<slug>/
-#  List them here in the ORDER they should appear down the page.
+#  One entry per outing. Each maps to a folder of images at
+#  images/photos/<slug>/ and carries both a DATE and a PLACE,
+#  which is what powers the two views on the page:
 #
-#  slug         folder name under images/photos/  (required, must match)
-#  title        city name shown on the left
-#  description  short line under the name (optional)
-#  coords       GPS coordinates shown by the crosshair mark (optional)
-#  period       small caption beside the frame count, e.g. a season/year (optional)
+#    • "By place" — shoots grouped by place, shown on the globe
+#    • "By date"  — every shoot on a timeline, newest first
 #
-#  To add a city:
-#    1. create  images/photos/<slug>/  and drop your photos in
-#    2. add an entry below
+#  slug         folder name under images/photos/ (must match)
+#  date         YYYY-MM-DD, used for ordering and the date label
+#  place        must match a key in _data/places.yml
+#  description  one line shown under the name in the by-date view
+#  coords       GPS shown by the crosshair (specific to this outing)
 #
-#  Any folder not listed here still appears, at the end, using a
-#  title generated from its folder name.
+#  To add a shoot: create images/photos/<slug>/, drop photos in,
+#  add an entry here. Anything not listed is ignored.
 # ─────────────────────────────────────────────────────────────
 
-- slug: toronto
-  title: Toronto
-  description: The city by the lake, after dark.
+- slug: 2023-12-29-toronto
+  date: 2023-12-29
+  place: Toronto
+  description: Rain on the streetcar tracks, downtown after dark.
   coords: 43.6532° N, 79.3832° W
-  period: Winter 2023
 
-- slug: nyc
-  title: New York
+- slug: 2024-04-06-nyc
+  date: 2024-04-06
+  place: New York
   description: Steam, steel, and restless streets.
-  coords: 40.7128° N, 74.0060° W
-  period: Spring 2024
+  coords: 40.7580° N, 73.9855° W
+
+- slug: 2026-04-04-sonoma
+  date: 2026-04-04
+  place: Sonoma
+  description: A day at the track, green hills and hot brakes.
+  coords: 38.1611° N, 122.4547° W
+
+- slug: 2026-07-04-sf
+  date: 2026-07-04
+  place: San Francisco
+  description: Murals in the Mission, fireworks after dark.
+  coords: 37.7599° N, 122.4148° W
+
+- slug: 2026-07-25-nyc
+  date: 2026-07-25
+  place: New York
+  description: A night walk along the Brooklyn waterfront.
+  coords: 40.7033° N, 73.9881° W
