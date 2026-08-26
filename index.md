@@ -4,15 +4,20 @@ layout: homepage
 
 ## About Me
 
-I am a Computer Science Master's student at Carnegie Mellon University, advised by Professor Reid Simmons. I am part of the Reliable Autonomous Systems Lab (RASL).
+I am a Machine Learning Engineer at Tesla AI, where I work on **Optimus**. Before that, I worked on training and evaluation for **FSD** and **Robotaxi**.
 
-I am also currently working with Professor Chenyan Xiong on a retrieval augmented generation (RAG) project. Previously, I was fortunate to work with Professor Louis-Philippe Morency's MultiComp Lab on a low-resource knowledge distillation project. Before that, I have also worked on a social norms modeling project with RASL, where we tracked social norms violations in real-time in realistic applications with reinforcement learning agents.
+I completed my Master's in Computer Science at Carnegie Mellon University, where I was co-advised by Professor Reid Simmons and Professor Chenyan Xiong.
+
+My research there spanned LLM domain alignment for low-resource programming languages, applied to reconstructing safety-critical traffic scenarios, and retrieval-augmented generation (RAG).
+
+I previously also worked on low-resource knowledge distillation with Professor Louis-Philippe Morency's MultiComp Lab, and social norms modeling with the Reliable Autonomous Systems Lab (RASL), tracking norm violations in real time with reinforcement learning agents.
 
 ## Research Interests
 
-- **AI Personalization:** LLM alignment, few-shot finetuning with human-AI interactions
-- **AI Social Intelligence:** modeling social norms, LLM social intelligence benchmarks
-- **Machine Learning:** deep learning, foundational models, knowledge distillation, reinforcement learning
+- **Embodied AI and Robotics:** learning for humanoid manipulation, autonomy in the real world
+- **World Modeling:** video generation, physics-informed world models
+- **LLM Alignment and Adaptation:** domain alignment, low-resource adaptation, few-shot finetuning
+- **Machine Learning:** deep learning, foundation models, knowledge distillation, reinforcement learning
 
 <!-- ## News
 
@@ -22,5 +27,9 @@ I am also currently working with Professor Chenyan Xiong on a retrieval augmente
 - **[Mar. 2019]** Our paper about few-shot learning is accepted to CVPR 2019. -->
 
 {% include_relative _includes/publications.md %}
+
+## Outside of Research
+
+Away from the keyboard, I am usually out with a camera. <a class="photo-link" href="{{ '/photography/' | relative_url }}">Check out my photos! <span class="arrow">&rarr;</span></a>
 
 <!-- {% include_relative _includes/services.md %} -->

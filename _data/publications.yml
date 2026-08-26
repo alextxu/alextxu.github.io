@@ -1,10 +1,10 @@
 main:
 
   - title: Comparative Knowledge Distillation
-    authors: Alex Wilf, <strong>Alex Tianyi Xu</strong>, Paul Pu Liang, Alexander Obolenskiy, Daniel Fried, Louis-Philippe Morency
-    conference: 2023.
-    pdf: https://arxiv.org/pdf/2311.02253.pdf
+    authors: <strong>Alex Tianyi Xu</strong>, Alex Wilf, Paul Pu Liang, Alexander Obolenskiy, Daniel Fried, Louis-Philippe Morency
+    conference: IEEE/CVF Winter Conference on Applications of Computer Vision (WACV), 2025, pp. 7690-7699.
+    conference_short: WACV 2025
+    pdf: https://openaccess.thecvf.com/content/WACV2025/papers/Xu_Comparative_Knowledge_Distillation_WACV_2025_paper.pdf
     code: https://github.com/alextxu/ckd
     # bibtex: https://bib.yliu.me/MICCAI23.txt
     image: ./assets/img/ckd.png
-    notes: Preprint, Submitted to ICLR 2024
