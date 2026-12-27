@@ -9,5 +9,8 @@ vendor
 .bundle
 git-update.sh
 
+# Keep academic records out of the public repository.
+*[Tt]ranscript*.[Pp][Dd][Ff]
+
 # photos staged but not published yet
 images/_pending/

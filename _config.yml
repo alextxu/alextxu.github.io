@@ -46,6 +46,7 @@ remote_theme: yaoyao-liu/minimal-light
 
 # The following files will be removed from the generated website.
 exclude:
+  - "*[Tt]ranscript*.[Pp][Dd][Ff]"
   - vendor
   - .bundle
   - Gemfile
