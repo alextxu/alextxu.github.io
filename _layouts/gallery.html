@@ -9,8 +9,8 @@
     <meta name="description" content="Photography by {{ site.title }}">
     <meta name="robots" content="noindex, nofollow">
 
-    <link rel="icon" media="(prefers-color-scheme:dark)" href="{{ site.favicon_dark }}" type="image/png" />
-    <link rel="icon" media="(prefers-color-scheme:light)" href="{{ site.favicon }}" type="image/png" />
+    <link rel="icon" media="(prefers-color-scheme:dark)" href="{{ site.favicon_dark | relative_url }}" type="image/png" />
+    <link rel="icon" media="(prefers-color-scheme:light)" href="{{ site.favicon | relative_url }}" type="image/png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -471,6 +471,13 @@
         opacity: 0; transition: opacity 0.3s ease;
       }
       .vw-stage img.loaded { opacity: 1; }
+      /* Keep the strip preview visible until the selected original is ready. */
+      #vwPreview {
+        position: absolute; inset: 0; padding: inherit;
+        width: 100%; height: 100%; pointer-events: none;
+        opacity: 1; box-shadow: none;
+      }
+      #vwImg.loaded + #vwPreview { opacity: 0; }
       .vw-arrow {
         position: absolute; top: 50%; transform: translateY(-50%);
         width: 46px; height: 46px; border-radius: 50%;
@@ -511,6 +518,11 @@
         .album-row { opacity: 1; transform: none; }
       }
     </style>
+    <noscript><style>
+      #pane-place[hidden] { display: block; }
+      .album-row { opacity: 1; transform: none; }
+      .view-toggle { display: none; }
+    </style></noscript>
   </head>
 
   <body>
@@ -524,6 +536,7 @@
       {% if page.subtitle %}<div class="tagline">{{ page.subtitle }}</div>{% endif %}
     </header>
 
+    {% assign asset_paths = site.static_files | map: 'path' %}
     {% assign all_photos = site.static_files | where_exp: "f", "f.path contains '/images/photos/'" %}
     {% assign shoots = site.data.albums | sort: "date" | reverse %}
 
@@ -571,7 +584,7 @@
 
     {% comment %} ─── View 2: globe; rows below stay as data + no-JS fallback ─── {% endcomment %}
     {% assign place_groups = shoots | group_by: "place" %}
-    <main class="view-pane" id="pane-place">
+    <main class="view-pane" id="pane-place" hidden>
       <div class="globe-wrap">
         <canvas id="globe" width="560" height="560" role="img"
                 aria-label="Interactive globe. Use the list below to open a place."></canvas>
@@ -624,7 +637,8 @@
         </div>
         <div class="vw-stage">
           <button class="vw-arrow vw-prev" id="vwPrev" aria-label="Previous">&#8249;</button>
-          <img id="vwImg" alt="">
+          <img id="vwImg" alt="" fetchpriority="high">
+          <img id="vwPreview" alt="">
           <button class="vw-arrow vw-next" id="vwNext" aria-label="Next">&#8250;</button>
         </div>
         <div class="vw-cap" id="vwCap"></div>
@@ -675,11 +689,11 @@
         }
         var startView = 'place';
         try { if (localStorage.getItem('galleryView') === 'date') startView = 'date'; } catch (e) {}
-        setView(startView);
 
         /* window viewer */
         var vw = document.getElementById('viewer');
         var vwImg = document.getElementById('vwImg');
+        var vwPreview = document.getElementById('vwPreview');
         var vwCap = document.getElementById('vwCap');
         var vwTitle = document.getElementById('vwTitle');
         var vwStrip = document.getElementById('vwStrip');
@@ -690,7 +704,12 @@
           photos.forEach(function (p, i) {
             var th = document.createElement('button');
             th.className = 'vw-thumb' + (i === current ? ' active' : '');
-            th.innerHTML = '<img src="' + p.full + '" alt="">';
+            th.setAttribute('aria-label', p.t || 'Photo ' + (i + 1));
+            var thumb = document.createElement('img');
+            thumb.alt = '';
+            thumb.fetchPriority = 'low';
+            thumb.src = p.thumb;
+            th.appendChild(thumb);
             th.addEventListener('click', function (e) { e.stopPropagation(); show(i); });
             vwStrip.appendChild(th);
           });
@@ -704,16 +723,17 @@
           current = (i + photos.length) % photos.length;
           var p = photos[current];
           vwImg.classList.remove('loaded');
+          vwPreview.src = p.thumb;
           vwImg.onload = function () { vwImg.classList.add('loaded'); };
+          vwImg.alt = p.t || '';
           vwImg.src = p.full;
           vwCap.innerHTML = (p.t ? '<span class="t">' + p.t + '</span>' : '') + (p.t && p.l ? '&nbsp;&nbsp;·&nbsp;&nbsp;' : '') + (p.l || '');
           syncStrip();
-          [current + 1, current - 1].forEach(function (n) { var im = new Image(); im.src = photos[(n + photos.length) % photos.length].full; });
         }
         function openViewer(row) {
           var nodes = row.querySelectorAll('.album-data a');
           photos = Array.prototype.map.call(nodes, function (n) {
-            return { full: n.getAttribute('data-full'), t: n.getAttribute('data-t'), l: n.getAttribute('data-l') };
+            return { full: n.dataset.full, thumb: n.dataset.thumb, t: n.dataset.t, l: n.dataset.l };
           });
           if (!photos.length) return;
           vwTitle.textContent = row.getAttribute('data-title') || '';
@@ -757,9 +777,9 @@
           places = places.filter(function (p) { return rowFor[p.name]; });
           if (!places.length) return;
 
-          pane.classList.add('js-globe');
-
           var ctx = cv.getContext('2d');
+          if (!ctx) return;
+          pane.classList.add('js-globe');
           var DEG = Math.PI / 180;
           var land = null;
           var rotLon = 100, rotLat = 20;      // opens on North America
@@ -967,6 +987,9 @@
           fit();
           requestAnimationFrame(tick);
         })();
+
+        // Decide whether the globe replaces the rows before loading any previews.
+        setView(startView);
 
         /* swipe left / right to page through photos on touch */
         var stage = document.querySelector('.vw-stage');

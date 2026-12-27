@@ -11,9 +11,6 @@
     include.meta         – small line under the coords
 {% endcomment %}
 
-{% assign fan    = include.photos | slice: 0, 4 %}
-{% assign extras = include.photos | slice: 4, 3 %}
-
 <button class="album-row" type="button" data-title="{{ include.title | escape }}" aria-label="Open {{ include.title | escape }}">
   <div class="row-ghost" aria-hidden="true">{{ include.title }}</div>
 
@@ -40,14 +37,16 @@
       {% if include.meta %}<div class="geo-meta">{{ include.meta }}</div>{% endif %}
     </div>
 
-    {% for photo in fan %}
-      <span class="fan-photo" style="--i: {{ forloop.index0 }}">
-        <img src="{{ photo.path | relative_url }}" alt="" loading="lazy">
-      </span>
-    {% endfor %}
-    {% for photo in extras %}
-      <span class="fan-photo is-extra" style="--i: 3; --peek-x: {{ forloop.index | times: 16 }}px; --peek-y: {{ forloop.index | times: 9 }}px; --peek-r: {{ forloop.index | times: 2.5 }}deg; --z: {{ 16 | minus: forloop.index0 }};">
-        <img src="{{ photo.path | relative_url }}" alt="" loading="lazy">
+    {% for photo in include.photos limit:7 %}
+      {% assign preview = photo.path | replace_first: '/images/photos/', '/images/thumbnails/' | replace: photo.extname, '-640.webp' %}
+      {% unless asset_paths contains preview %}{% assign preview = photo.path %}{% endunless %}
+      {% if forloop.index <= 4 %}
+        <span class="fan-photo" style="--i: {{ forloop.index0 }}">
+      {% else %}
+        {% assign extra = forloop.index | minus: 4 %}
+        <span class="fan-photo is-extra" style="--i: 3; --peek-x: {{ extra | times: 16 }}px; --peek-y: {{ extra | times: 9 }}px; --peek-r: {{ extra | times: 2.5 }}deg; --z: {{ 17 | minus: extra }};">
+      {% endif %}
+        <img src="{{ preview | relative_url }}" alt="" loading="lazy" decoding="async">
       </span>
     {% endfor %}
   </div>
@@ -56,7 +55,9 @@
   <div class="album-data" hidden>
     {% for photo in include.photos %}
       {% assign cap = site.data.photos[photo.basename] %}
-      <a data-full="{{ photo.path | relative_url }}" data-t="{{ cap.title | escape }}" data-l="{{ cap.location | escape }}"></a>
+      {% assign thumb = photo.path | replace_first: '/images/photos/', '/images/thumbnails/' | replace: photo.extname, '-192.webp' %}
+      {% unless asset_paths contains thumb %}{% assign thumb = photo.path %}{% endunless %}
+      <a data-full="{{ photo.path | relative_url }}" data-thumb="{{ thumb | relative_url }}" data-t="{{ cap.title | escape }}" data-l="{{ cap.location | escape }}"></a>
     {% endfor %}
   </div>
 </button>

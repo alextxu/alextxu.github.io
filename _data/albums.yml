@@ -15,7 +15,9 @@
 #  coords       GPS shown by the crosshair (specific to this outing)
 #
 #  To add a shoot: create images/photos/<slug>/, drop photos in,
-#  add an entry here. Anything not listed is ignored.
+#  add an entry here, then run `ruby _scripts/thumbnails.rb` (requires
+#  cwebp). Commit images/thumbnails/ with the photos. Keep unpublished
+#  originals in images/_pending/ outside the site's public photo folders.
 # ─────────────────────────────────────────────────────────────
 
 - slug: 2023-12-29-toronto
